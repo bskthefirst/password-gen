@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Password Generator - Free Online Tool</title>
+<meta name="description" content="Generate secure, random passwords instantly. Customize length and character types.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh;display:flex;flex-direction:column}
+header{background:#161b22;padding:16px 24px;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:18px;font-weight:600;color:#f0f6fc}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:24px;max-width:600px;margin:0 auto;width:100%}
+.ad-frame{width:100%;text-align:center;padding:12px 0}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.output-row{display:flex;gap:8px}
+#pwd{flex:1;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px 16px;color:#f0f6fc;font-family:monospace;font-size:18px}
+button{background:#238636;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer}
+button:hover{background:#2ea043}
+button.secondary{background:#21262d;border:1px solid #30363d}
+button.secondary:hover{background:#30363d}
+.row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #21262d}
+.row:last-child{border-bottom:none}
+label{font-size:14px}
+input[type="range"]{width:120px}
+input[type="number"]{width:60px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#f0f6fc;padding:4px 8px}
+.strength{height:4px;border-radius:2px;background:#30363d;margin-top:4px;overflow:hidden}
+.strength-bar{height:100%;width:0%;transition:width .2s}
+.weak{background:#f85149}.fair{background:#d29922}.good{background:#58a6ff}.strong{background:#238636}
+footer{text-align:center;padding:24px;color:#8b949e;font-size:12px;border-top:1px solid #30363d}
+</style>
+</head>
+<body>
+<header><h1>Secure Password Generator</h1><span style="color:#8b949e;font-size:12px">Free Online Tool</span></header>
+<div class="ad-frame">
+<iframe data-aa="2437272" src="//acceptable.a-ads.com/2437272?size=Adaptive" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe>
+</div>
+<main>
+<div class="card">
+<div class="output-row">
+<input id="pwd" type="text" readonly placeholder="Click Generate">
+<button onclick="copyPwd()">Copy</button>
+</div>
+<div class="strength"><div id="bar" class="strength-bar"></div></div>
+<div class="row"><label>Length</label><div style="display:flex;align-items:center;gap:8px"><input type="range" id="len" min="6" max="64" value="16" oninput="document.getElementById('lenv').value=this.value;gen()"><input type="number" id="lenv" value="16" oninput="document.getElementById('len').value=this.value;gen()"></div></div>
+<div class="row"><label>Uppercase (A-Z)</label><input type="checkbox" id="up" checked onchange="gen()"></div>
+<div class="row"><label>Lowercase (a-z)</label><input type="checkbox" id="lo" checked onchange="gen()"></div>
+<div class="row"><label>Numbers (0-9)</label><input type="checkbox" id="num" checked onchange="gen()"></div>
+<div class="row"><label>Symbols (!@#$)</label><input type="checkbox" id="sym" checked onchange="gen()"></div>
+<button onclick="gen()" style="width:100%">Generate Password</button>
+</div>
+</main>
+<div class="ad-frame">
+<iframe data-aa="2437272" src="//acceptable.a-ads.com/2437272?size=Adaptive" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe>
+</div>
+<footer>Built with love | Share this tool</footer>
+<script>
+function gen(){
+  const len=parseInt(document.getElementById('len').value)||16;
+  const up=document.getElementById('up').checked;
+  const lo=document.getElementById('lo').checked;
+  const num=document.getElementById('num').checked;
+  const sym=document.getElementById('sym').checked;
+  let chars='';
+  if(up)chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(lo)chars+='abcdefghijklmnopqrstuvwxyz';
+  if(num)chars+='0123456789';
+  if(sym)chars+='!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if(!chars){document.getElementById('pwd').value='';updateBar(0);return}
+  let pwd='';
+  const arr=new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  for(let i=0;i<len;i++)pwd+=chars[arr[i]%chars.length];
+  document.getElementById('pwd').value=pwd;
+  updateBar(score(pwd));
+}
+function score(p){
+  let s=0;
+  if(p.length>=8)s++;if(p.length>=12)s++;
+  if(/[A-Z]/.test(p))s++;if(/[a-z]/.test(p))s++;
+  if(/[0-9]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
+  return Math.min(s,4);
+}
+function updateBar(s){
+  const bar=document.getElementById('bar');
+  bar.className='strength-bar';
+  if(s<=1){bar.classList.add('weak');bar.style.width='25%'}
+  else if(s===2){bar.classList.add('fair');bar.style.width='50%'}
+  else if(s===3){bar.classList.add('good');bar.style.width='75%'}
+  else{bar.classList.add('strong');bar.style.width='100%'}
+}
+function copyPwd(){const p=document.getElementById('pwd');if(!p.value)return;navigator.clipboard.writeText(p.value).then(()=>alert('Copied!'))}
+gen();
+</script>
+</body>
+</html>
